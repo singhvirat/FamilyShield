@@ -64,6 +64,10 @@ Designed with **calm layered surfaces**, **high-contrast typography (`Noto Sans`
 
 - [`docs/architecture-blueprint.md`](docs/architecture-blueprint.md) — System architecture, module boundaries, folder layout, PostgreSQL/Drift schema, REST API contracts, threat model, Play Store policy matrix & phased milestones.
 - [`docs/complete-analysis.md`](docs/complete-analysis.md) — Complete screen inventory, state matrices, Indian scam rule catalog, EN/HI/MR safety copy matrix, evaluation dataset gates, Data Safety draft, ADRs & 60+ usability test script.
+- [`docs/adr/`](docs/adr/README.md) — Architecture Decision Records (`ADR-001` through `ADR-008`).
+- [`docs/api/openapi.yaml`](docs/api/openapi.yaml) — OpenAPI 3.1 REST API contract (`/api/v1`).
+- [`docs/threat-model.md`](docs/threat-model.md) — OWASP MASVS, API Top 10, LLM prompt injection, SSRF & DPDP threat model.
+- [`docs/play-compliance/checklist.md`](docs/play-compliance/checklist.md) — Google Play pre-launch compliance checklist.
 
 ---
 

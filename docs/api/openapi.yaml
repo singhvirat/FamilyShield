@@ -1,0 +1,520 @@
+openapi: 3.1.0
+info:
+  title: FamilyShield API
+  version: 1.0.0
+  description: >
+    REST API contract for FamilyShield — a privacy-first, senior-friendly fraud
+    detection and family protection app for Indian families (EN / HI / MR).
+    Raw messages and screenshots are never stored by default; highlightSpans are
+    ephemeral UTF-16 offsets returned only on immediate scan responses.
+servers:
+  - url: https://api.example.com/api/v1
+    description: Production placeholder (configure per environment)
+
+security:
+  - bearerAuth: []
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      security: []
+      responses:
+        "200":
+          description: Service healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [ok] }
+
+  /auth/register:
+    post:
+      summary: Start registration and issue login OTP
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phoneNumber, name, preferredLanguage, ageConfirmed, consentVersion]
+              properties:
+                phoneNumber: { type: string, pattern: '^\\+91[6-9]\\d{9}$' }
+                name: { type: string, minLength: 1, maxLength: 80 }
+                preferredLanguage: { $ref: "#/components/schemas/Language" }
+                ageConfirmed: { type: boolean, const: true }
+                consentVersion: { type: string }
+      responses:
+        "202": { $ref: "#/components/responses/OtpSent" }
+        "400": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+
+  /auth/login:
+    post:
+      summary: Issue login OTP (constant-time anti-enumeration)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phoneNumber]
+              properties:
+                phoneNumber: { type: string, pattern: '^\\+91[6-9]\\d{9}$' }
+      responses:
+        "202": { $ref: "#/components/responses/OtpSent" }
+        "429": { $ref: "#/components/responses/Error" }
+
+  /auth/verify-otp:
+    post:
+      summary: Verify login OTP and issue token pair
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phoneNumber, otp]
+              properties:
+                phoneNumber: { type: string }
+                otp: { type: string, pattern: '^\\d{6}$' }
+      responses:
+        "200":
+          description: Authenticated session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthTokens"
+        "401": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+
+  /auth/refresh:
+    post:
+      summary: Rotate refresh token (with reuse detection)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        "200":
+          description: Rotated token pair
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthTokens"
+        "401": { $ref: "#/components/responses/Error" }
+
+  /auth/logout:
+    post:
+      summary: Revoke refresh token family and optional device token
+      responses:
+        "204": { description: Logged out }
+
+  /scans/message:
+    post:
+      summary: Analyze pasted or shared message text
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text, language, source]
+              properties:
+                text: { type: string, minLength: 1, maxLength: 4000 }
+                language: { $ref: "#/components/schemas/Language" }
+                source: { type: string, enum: [paste, share] }
+      responses:
+        "200":
+          description: Scan result with ephemeral highlightSpans
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ScanResult" }
+        "400": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+
+  /scans/image:
+    post:
+      summary: Analyze user-reviewed on-device OCR text (no image upload by default)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [extractedText, language]
+              properties:
+                extractedText: { type: string, minLength: 1, maxLength: 4000 }
+                ocrConfidence: { type: number, minimum: 0, maximum: 1 }
+                language: { $ref: "#/components/schemas/Language" }
+      responses:
+        "200":
+          description: Scan result with ephemeral highlightSpans
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ScanResult" }
+        "400": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+
+  /scans/url:
+    post:
+      summary: Analyze a URL safely server-side (SSRF-hardened, never opened on device)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url, language]
+              properties:
+                url: { type: string, format: uri, maxLength: 2048 }
+                language: { $ref: "#/components/schemas/Language" }
+      responses:
+        "200":
+          description: URL scan result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ScanResult" }
+        "400": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+
+  /scans/history:
+    get:
+      summary: Paginated scan summaries owned by caller (no raw text)
+      parameters:
+        - name: cursor
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        "200":
+          description: Paginated summaries
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/ScanSummary" }
+                  nextCursor: { type: string, nullable: true }
+
+  /scans/{id}:
+    get:
+      summary: Fetch single scan summary (owner-only; 404 otherwise)
+      parameters:
+        - $ref: "#/components/parameters/UuidId"
+      responses:
+        "200":
+          description: Scan summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ScanSummary" }
+        "404": { $ref: "#/components/responses/Error" }
+    delete:
+      summary: Hard-delete a single scan owned by caller
+      parameters:
+        - $ref: "#/components/parameters/UuidId"
+      responses:
+        "204": { description: Deleted }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /scans:
+    delete:
+      summary: Delete all scan history owned by caller
+      responses:
+        "204": { description: All scans deleted }
+
+  /families:
+    post:
+      summary: Create a family group
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [familyName]
+              properties:
+                familyName: { type: string, minLength: 1, maxLength: 80 }
+      responses:
+        "201": { description: Created }
+    get:
+      summary: List caller's family groups
+      responses:
+        "200": { description: Family groups list }
+
+  /families/{id}/members:
+    get:
+      summary: List family members (never exposes private member scans)
+      parameters:
+        - $ref: "#/components/parameters/UuidId"
+      responses:
+        "200": { description: Member list }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /families/{id}/members/{userId}:
+    delete:
+      summary: Leave group or remove member (admin only for others)
+      parameters:
+        - $ref: "#/components/parameters/UuidId"
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204": { description: Removed }
+
+  /families/invite:
+    post:
+      summary: Invite family member by phone (7-day hashed token)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [familyId, inviteePhone]
+              properties:
+                familyId: { type: string, format: uuid }
+                inviteePhone: { type: string }
+      responses:
+        "201": { description: Invitation created }
+
+  /families/invite/accept:
+    post:
+      summary: Accept family invitation with explicit consent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [inviteToken, consentVersion]
+              properties:
+                inviteToken: { type: string }
+                consentVersion: { type: string }
+      responses:
+        "200": { description: Joined family }
+
+  /families/invite/reject:
+    post:
+      summary: Reject family invitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [inviteToken]
+              properties:
+                inviteToken: { type: string }
+      responses:
+        "204": { description: Rejected }
+
+  /alerts:
+    post:
+      summary: Send generic family safety alert (no raw message attached by default)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [familyId, scanId, recipientUserIds, shareSummary]
+              properties:
+                familyId: { type: string, format: uuid }
+                scanId: { type: string, format: uuid }
+                recipientUserIds:
+                  type: array
+                  minItems: 1
+                  items: { type: string, format: uuid }
+                shareSummary: { type: boolean }
+      responses:
+        "202": { description: Alert queued }
+
+  /feedback:
+    post:
+      summary: Report wrong, confusing, or harmful AI result (Google Play AI policy)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [feedbackType]
+              properties:
+                scanId: { type: string, format: uuid, nullable: true }
+                feedbackType:
+                  type: string
+                  enum: [false_positive, false_negative, harmful_output, unclear, other]
+                comments: { type: string, maxLength: 500 }
+      responses:
+        "201": { description: Feedback recorded }
+
+  /devices:
+    put:
+      summary: Register or update FCM / APNs push token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [platform, token]
+              properties:
+                platform: { type: string, enum: [android, ios] }
+                token: { type: string }
+      responses:
+        "204": { description: Token saved }
+
+  /consents:
+    get:
+      summary: View active DPDP consents
+      responses:
+        "200": { description: Consent records }
+    put:
+      summary: Grant or withdraw a consent purpose
+      responses:
+        "200": { description: Consent updated }
+
+  /account:
+    delete:
+      summary: Permanently delete account and all associated data
+      responses:
+        "204": { description: Account deleted }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    UuidId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, minLength: 8, maxLength: 128 }
+
+  responses:
+    OtpSent:
+      description: OTP challenge accepted (expires in 5 minutes)
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [expiresInSeconds]
+            properties:
+              expiresInSeconds: { type: integer, example: 300 }
+    Error:
+      description: Unified error response
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code, message, requestId]
+            properties:
+              code: { type: string }
+              message: { type: string }
+              requestId: { type: string }
+              details: { type: object }
+
+  schemas:
+    Language:
+      type: string
+      enum: [en, hi, mr]
+    RiskLevel:
+      type: string
+      enum: [HIGH, SUSPICIOUS, UNCERTAIN, NO_KNOWN_THREAT_DETECTED]
+    AuthTokens:
+      type: object
+      required: [accessToken, refreshToken, user]
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        user:
+          type: object
+          required: [id, name, preferredLanguage]
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+            preferredLanguage: { $ref: "#/components/schemas/Language" }
+    ScanReason:
+      type: object
+      required: [id, label, severity]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        severity: { type: string, enum: [high, medium, info] }
+    HighlightSpan:
+      type: object
+      description: Ephemeral UTF-16 code-unit offsets against client's in-memory text
+      required: [start, end, reasonId, severity]
+      properties:
+        start: { type: integer, minimum: 0 }
+        end: { type: integer, minimum: 1 }
+        reasonId: { type: string }
+        severity: { type: string, enum: [high, medium, info] }
+    ScanSummary:
+      type: object
+      required: [id, inputType, riskLevel, scamCategory, headline, summary, recommendedActions, reasons, language, status, engineVersion, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        inputType: { type: string, enum: [message, image_ocr, url] }
+        riskLevel: { $ref: "#/components/schemas/RiskLevel" }
+        scamCategory: { type: string }
+        headline: { type: string }
+        summary: { type: string }
+        recommendedActions:
+          type: array
+          maxItems: 3
+          items: { type: string }
+        reasons:
+          type: array
+          items: { $ref: "#/components/schemas/ScanReason" }
+        language: { $ref: "#/components/schemas/Language" }
+        status: { type: string, enum: [completed, partial_rules_only, failed] }
+        engineVersion: { type: string }
+        rulesVersion: { type: string }
+        promptVersion: { type: string }
+        createdAt: { type: string, format: date-time }
+    ScanResult:
+      allOf:
+        - $ref: "#/components/schemas/ScanSummary"
+        - type: object
+          required: [highlightSpans, spokenSummary, disclaimer]
+          properties:
+            highlightSpans:
+              type: array
+              items: { $ref: "#/components/schemas/HighlightSpan" }
+            spokenSummary: { type: string }
+            disclaimer: { type: string }
