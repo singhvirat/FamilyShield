@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FamilyShield — Modern Material 3 UI Prototype</title>
+  <style>
+    /* 100% standalone CSS — zero external CDNs so it works offline & on GitHub Pages */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans", "Noto Sans Devanagari", "Kohinoor Devanagari", "Devanagari Sangam MN", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #EEF2F7;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+      padding: 20px;
+    }
+    button, input, textarea { font-family: inherit; }
+    button { cursor: pointer; border: none; background: transparent; color: inherit; }
+
+    /* Capture mode (used for rendering crisp GitHub README PNG mockups) */
+    body.capture-mode {
+      padding: 0;
+      background: #EEF2F7;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    body.capture-mode .studio-header,
+    body.capture-mode .inspector-col,
+    body.capture-mode .capture-hide { display: none !important; }
+    body.capture-mode .studio-wrap { max-width: none; padding: 24px 20px; display: flex; justify-content: center; }
+    body.capture-mode .main-grid { display: block; }
+    body.capture-mode .phone-frame { height: 790px; }
+    body.capture-mode.capture-tall .phone-frame { height: auto; }
+    body.capture-mode.capture-tall .screen-body { overflow: visible; }
+
+    .studio-wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+
+    .studio-header {
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 20px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 16px rgba(11, 37, 69, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .hdr-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .hdr-title { margin: 0; font-size: 20px; font-weight: 800; color: #0B2545; letter-spacing: -0.02em; }
+    .hdr-sub { margin: 4px 0 0; font-size: 13px; color: #475569; line-height: 1.45; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .hdr-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #E8EEF6;
+      color: #0B2545;
+      border: 1px solid #CBD5E1;
+    }
+    .hdr-badge.primary { background: #0B2545; color: #FFFFFF; border-color: #0B2545; }
+
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #E2E8F0;
+    }
+    @media (max-width: 720px) { .ctrl-grid { grid-template-columns: 1fr; } }
+    .ctrl-label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #475569; margin-bottom: 6px; }
+    .btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .ctrl-btn {
+      flex: 1;
+      min-width: 60px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .ctrl-btn.active { background: #0B2545; color: #FFFFFF; border-color: #0B2545; }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 10px; border-top: 1px solid #E2E8F0; }
+    .scr-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .scr-pill.active { background: #0B2545; color: #FFFFFF; border-color: #0B2545; }
+
+    .main-grid { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 24px; align-items: start; }
+    @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+    .phone-col { display: flex; justify-content: center; }
+
+    .phone-shell {
+      width: 404px;
+      max-width: 100%;
+      border-radius: 44px;
+      padding: 10px;
+      background: linear-gradient(160deg, #334155 0%, #0F172A 40%, #1E293B 100%);
+      box-shadow: 0 24px 56px rgba(15, 23, 42, 0.28), 0 8px 20px rgba(15, 23, 42, 0.14);
+    }
+    .phone-inner { border-radius: 34px; overflow: hidden; background: #F4F6FA; display: flex; flex-direction: column; }
+
+    .status-bar {
+      padding: 10px 24px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0B2545;
+      background: #F4F6FA;
+    }
+    .camera-pill { width: 64px; height: 16px; border-radius: 999px; background: rgba(15, 23, 42, 0.9); display: inline-block; }
+    .status-right { display: flex; align-items: center; gap: 6px; }
+    .offline-chip { padding: 1px 6px; border-radius: 999px; background: #B45309; color: #FFFFFF; font-size: 10px; font-weight: 800; }
+    .batt { width: 20px; height: 10px; border-radius: 3px; border: 1.5px solid #0B2545; display: inline-flex; align-items: center; padding: 1px; }
+    .batt-fill { width: 78%; height: 100%; background: #0B2545; border-radius: 1px; }
+
+    .phone-frame {
+      background: #F4F6FA;
+      color: #0F172A;
+      --fs-scale: 1;
+      display: flex;
+      flex-direction: column;
+      height: 760px;
+    }
+    .screen-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .screen-body > * { flex-shrink: 0; }
+    .screen-body::-webkit-scrollbar { width: 4px; }
+    .screen-body::-webkit-scrollbar-thumb { background: rgba(11, 37, 69, 0.16); border-radius: 999px; }
+
+    .gesture-bar { background: #FFFFFF; padding: 8px 0; display: flex; justify-content: center; }
+    .gesture-bar span { width: 112px; height: 4px; border-radius: 999px; background: #CBD5E1; }
+
+    /* App typography scale */
+    .fs-display { font-size: calc(27px * var(--fs-scale)); line-height: 1.2; letter-spacing: -0.02em; font-weight: 800; }
+    .fs-title   { font-size: calc(22px * var(--fs-scale)); line-height: 1.25; letter-spacing: -0.015em; font-weight: 700; }
+    .fs-verdict { font-size: calc(22px * var(--fs-scale)); line-height: 1.26; letter-spacing: -0.01em; font-weight: 800; }
+    .fs-h2      { font-size: calc(18px * var(--fs-scale)); line-height: 1.3; letter-spacing: -0.01em; font-weight: 700; }
+    .fs-body    { font-size: calc(16.5px * var(--fs-scale)); line-height: 1.5; }
+    .fs-btn     { font-size: calc(16.5px * var(--fs-scale)); line-height: 1.2; min-height: 56px; font-weight: 700; }
+    .fs-small   { font-size: calc(13.5px * var(--fs-scale)); line-height: 1.4; }
+    .fs-eyebrow { font-size: calc(11.5px * var(--fs-scale)); line-height: 1.2; letter-spacing: 0.06em; font-weight: 800; text-transform: uppercase; }
+    .fs-nav     { font-size: calc(12.5px * var(--fs-scale)); line-height: 1.2; }
+
+    /* Elevated surfaces */
+    .card-modern {
+      background: #FFFFFF;
+      border: 1px solid rgba(11, 37, 69, 0.06);
+      box-shadow: 0 2px 6px rgba(11, 37, 69, 0.03), 0 10px 24px rgba(11, 37, 69, 0.05);
+    }
+    .card-soft {
+      background: #FFFFFF;
+      border: 1px solid rgba(11, 37, 69, 0.08);
+      box-shadow: 0 1px 3px rgba(11, 37, 69, 0.04);
+    }
+    .hero-navy {
+      background: linear-gradient(145deg, #0B2545 0%, #133968 62%, #1A4880 100%);
+      box-shadow: 0 12px 28px rgba(11, 37, 69, 0.24), 0 2px 8px rgba(11, 37, 69, 0.12);
+      position: relative;
+      overflow: hidden;
+      color: #FFFFFF;
+    }
+    .hero-ring {
+      position: absolute;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      pointer-events: none;
+    }
+    .verdict-high {
+      background: linear-gradient(155deg, #FFF5F4 0%, #FCE8E6 100%);
+      border: 1.5px solid rgba(179, 38, 30, 0.22);
+      box-shadow: 0 8px 24px rgba(179, 38, 30, 0.08);
+    }
+    .verdict-susp {
+      background: linear-gradient(155deg, #FFFBEB 0%, #FEF3C7 100%);
+      border: 1.5px solid rgba(180, 83, 9, 0.24);
+      box-shadow: 0 8px 24px rgba(180, 83, 9, 0.08);
+    }
+    .verdict-neutral {
+      background: linear-gradient(155deg, #F1F5F9 0%, #E2E8F0 100%);
+      border: 1.5px solid rgba(71, 85, 105, 0.22);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Highlighted suspicious words */
+    .hl-high {
+      background: #FCE8E6;
+      color: #7F1D1D;
+      box-shadow: inset 0 -2.5px 0 #B3261E;
+      padding: 1px 6px;
+      border-radius: 7px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .hl-susp {
+      background: #FEF3C7;
+      color: #78350F;
+      box-shadow: inset 0 -2.5px 0 #B45309;
+      padding: 1px 6px;
+      border-radius: 7px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .hl-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      font-size: 10px;
+      font-weight: 800;
+      border-radius: 999px;
+      margin-left: 3px;
+      vertical-align: super;
+      color: #FFFFFF;
+    }
+
+    .nav-dock {
+      background: #FFFFFF;
+      box-shadow: 0 -6px 24px rgba(11, 37, 69, 0.06);
+      border-top: 1px solid rgba(11, 37, 69, 0.06);
+      padding: 8px 12px 6px;
+    }
+    .nav-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px; padding: 4px 0; min-height: 58px;
+    }
+    .nav-pill { padding: 6px 20px; border-radius: 999px; display: inline-flex; }
+    .nav-pill.active { background: #E3EBF5; }
+
+    .step-rail { position: relative; list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }
+    .step-rail::before {
+      content: ""; position: absolute; left: 15px; top: 30px; bottom: 30px; width: 2px; background: #E2E8F0;
+    }
+    .step-item { position: relative; display: flex; align-items: flex-start; gap: 13px; }
+    .step-num {
+      position: relative; z-index: 1; width: 32px; height: 32px; border-radius: 999px;
+      background: #0B2545; color: #FFFFFF; font-weight: 700; font-size: 14px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* Utility layout classes */
+    .row { display: flex; align-items: center; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .row-start { display: flex; align-items: flex-start; gap: 12px; }
+    .col { display: flex; flex-direction: column; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grow { flex: 1; min-width: 0; }
+    .shrink-0 { flex-shrink: 0; }
+    .pill-btn {
+      width: 100%; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 0 14px;
+    }
+    .avatar {
+      width: 44px; height: 44px; border-radius: 999px; background: #0B2545; color: #FFFFFF;
+      font-weight: 700; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .avatar-sm {
+      width: 34px; height: 34px; border-radius: 999px; color: #FFFFFF; font-size: 12px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; border: 2px solid #FFFFFF; margin-left: -10px;
+    }
+    .avatar-sm:first-child { margin-left: 0; }
+    .icon-well {
+      width: 46px; height: 46px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .lang-pill {
+      padding: 0 14px; min-height: 44px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px;
+      color: #0B2545; font-weight: 700; font-size: 13.5px; flex-shrink: 0;
+    }
+    .back-btn { width: 44px; height: 44px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .text-input {
+      width: 100%; padding: 14px; border-radius: 18px; background: #F4F6FA; border: 1.5px solid transparent;
+      color: #0F172A; font-size: 16px; line-height: 1.5; outline: none; resize: none;
+    }
+    .text-input:focus { border-color: #0B2545; }
+
+    @keyframes eqBar { 0%, 100% { height: 6px; } 50% { height: 18px; } }
+    .eq-wrap { display: inline-flex; align-items: flex-end; gap: 3px; height: 18px; }
+    .eq-bar { width: 3px; border-radius: 999px; background: #FFFFFF; animation: eqBar 0.9s ease-in-out infinite; }
+    .eq-bar:nth-child(2) { animation-delay: 0.15s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.3s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.45s; }
+
+    /* Inspector panel */
+    .inspector-col { display: flex; flex-direction: column; gap: 16px; }
+    .info-card { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 20px; padding: 18px 20px; }
+    .info-card h2, .info-card h3 { margin: 0 0 8px; color: #0B2545; }
+    .info-card p { margin: 0; font-size: 14px; color: #475569; line-height: 1.55; }
+    .info-card ul { margin: 10px 0 0; padding-left: 18px; font-size: 14px; color: #1E293B; line-height: 1.55; }
+    .info-card li { margin-bottom: 6px; }
+    .swatch-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+    .swatch { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 12px; border: 1px solid #E2E8F0; font-size: 12px; }
+    .swatch-box { width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0; }
+    .toast { background: #0B2545; color: #FFFFFF; border-radius: 14px; padding: 12px 14px; font-size: 13px; font-weight: 600; display: none; }
+    .toast.show { display: block; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.52); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { width: 100%; max-width: 380px; background: #FFFFFF; border-radius: 28px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35); }
+  </style>
+</head>
+<body>
+  <div class="studio-wrap">
+    <header class="studio-header">
+      <div class="hdr-top">
+        <div>
+          <h1 class="hdr-title">FamilyShield — Modern Material 3 UI Prototype (v2)</h1>
+          <p class="hdr-sub">Standalone interactive mockup (zero external dependencies — ready for GitHub Pages). Navy #0B2545 · Off-white #F8FAFC · High #B3261E · Suspicious #B45309 · Neutral #475569 (never green "safe").</p>
+        </div>
+        <div class="badge-row">
+          <span class="hdr-badge primary">Modern + Senior-First</span>
+          <span class="hdr-badge">≥56dp Actions</span>
+          <span class="hdr-badge">EN / HI / MR + Audio</span>
+          <span class="hdr-badge">Play-Compliant</span>
+        </div>
+      </div>
+
+      <div class="ctrl-grid">
+        <div>
+          <span class="ctrl-label">Language (अ / A)</span>
+          <div class="btn-group">
+            <button data-lang="en" class="ctrl-btn lang-btn">English</button>
+            <button data-lang="hi" class="ctrl-btn lang-btn">हिन्दी</button>
+            <button data-lang="mr" class="ctrl-btn lang-btn">मराठी</button>
+          </div>
+        </div>
+        <div>
+          <div class="row-between">
+            <span class="ctrl-label">Text Scale Preview</span>
+            <span id="scaleLabel" style="font-size:12px;font-weight:800;color:#0B2545;">100%</span>
+          </div>
+          <input id="scaleSlider" type="range" min="100" max="140" step="10" value="100" style="width:100%; accent-color:#0B2545;" />
+        </div>
+        <div>
+          <span class="ctrl-label">Result Scenarios</span>
+          <div class="btn-group">
+            <button data-scenario="HIGH" class="ctrl-btn scen-btn">High</button>
+            <button data-scenario="SUSPICIOUS" class="ctrl-btn scen-btn">Suspicious</button>
+            <button data-scenario="UNCERTAIN" class="ctrl-btn scen-btn">Uncertain</button>
+            <button data-scenario="NO_KNOWN_THREAT_DETECTED" class="ctrl-btn scen-btn">No known</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pill-row">
+        <button data-screen="language" class="scr-pill">S01 Welcome</button>
+        <button data-screen="home" class="scr-pill">S04 Home</button>
+        <button data-screen="message" class="scr-pill">S05 Check Message</button>
+        <button data-screen="ocr" class="scr-pill">S06b OCR Review</button>
+        <button data-screen="url" class="scr-pill">S07 Check Link</button>
+        <button data-screen="result" class="scr-pill">S08 Result</button>
+        <button data-screen="history" class="scr-pill">S09 History</button>
+        <button data-screen="family" class="scr-pill">S10 Family</button>
+        <button data-screen="emergency" class="scr-pill">S11 Call 1930</button>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <div class="phone-col">
+        <div class="phone-shell">
+          <div class="phone-inner">
+            <div class="status-bar">
+              <span>9:41</span>
+              <span class="camera-pill"></span>
+              <span class="status-right">
+                <span id="offlineBadge" class="offline-chip" style="display:none;">OFFLINE</span>
+                <span>5G</span>
+                <span class="batt"><span class="batt-fill"></span></span>
+              </span>
+            </div>
+            <div id="phone" class="phone-frame">
+              <div id="screenBody" class="screen-body"></div>
+              <div id="screenFooter"></div>
+            </div>
+            <div class="gesture-bar"><span></span></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="inspector-col">
+        <div class="info-card">
+          <div class="row-between">
+            <h2 id="specTitle" style="margin:0;font-size:17px;">Home Screen</h2>
+            <span id="specBadge" class="hdr-badge">S04</span>
+          </div>
+          <p id="specSummary" style="margin-top:8px;"></p>
+          <ul id="specBullets"></ul>
+        </div>
+        <div class="info-card">
+          <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:0.06em;">WCAG 2.2 AA+ Palette Tokens</h3>
+          <div class="swatch-grid">
+            <div class="swatch"><span class="swatch-box" style="background:#0B2545;"></span><div><strong>Navy Primary</strong><br/>#0B2545 · 14.7:1</div></div>
+            <div class="swatch"><span class="swatch-box" style="background:#F8FAFC;border:1px solid #CBD5E1;"></span><div><strong>Off-white BG</strong><br/>#F8FAFC</div></div>
+            <div class="swatch"><span class="swatch-box" style="background:#B3261E;"></span><div><strong>High Risk</strong><br/>#B3261E · 6.1:1</div></div>
+            <div class="swatch"><span class="swatch-box" style="background:#B45309;"></span><div><strong>Suspicious</strong><br/>#B45309 · 4.9:1</div></div>
+            <div class="swatch" style="grid-column:1/-1;"><span class="swatch-box" style="background:#475569;"></span><div><strong>Uncertain / No Known Threat (Slate)</strong> — #475569 · 7.1:1 (never green "safe")</div></div>
+          </div>
+        </div>
+        <div id="studioToast" class="toast"></div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div id="modalCard" class="modal-card"></div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const state = {
+      lang: ['en', 'hi', 'mr'].includes(params.get('lang')) ? params.get('lang') : 'en',
+      screen: params.get('screen') || 'home',
+      scenario: ['HIGH', 'SUSPICIOUS', 'UNCERTAIN', 'NO_KNOWN_THREAT_DETECTED'].includes(params.get('scenario')) ? params.get('scenario') : 'HIGH',
+      histFilter: 'ALL',
+      speaking: false,
+      scale: 1,
+      toastTimer: null,
+    };
+    if (params.get('capture') === '1') {
+      document.body.classList.add('capture-mode');
+    }
+    if (params.get('tall') === '1') {
+      document.body.classList.add('capture-tall');
+    }
+
+    const I18N = {
+      en: {
+        ttsLang: 'en-IN', goodMorning: 'Good morning', name: 'Asha', langPill: 'अ / A',
+        heroEyebrow: 'INSTANT SAFETY CHECK', checkScam: 'Check for Scam', checkScamSub: 'Paste a suspicious message or link',
+        startNow: 'Start check', screenshot: 'Screenshot', screenshotSub: 'Scan a photo', link: 'Check Link', linkSub: 'Safe URL test',
+        familyLabel: 'Family circle', familyCount: '3 protected members', recentLabel: 'Latest check', recentViewAll: 'See all',
+        lostMoney: 'Lost money? Call 1930', lostMoneySub: '24×7 cyber helpline', navHome: 'Home', navHistory: 'History', navFamily: 'Family',
+        welcomeEyebrow: 'YOUR FAMILY SAFETY COMPANION', chooseLangTitle: 'Choose your language', chooseLangSub: 'You can change this anytime from Home.',
+        continueBtn: 'Continue', independentNote: 'Independent safety app · Not affiliated with any government agency.',
+        pasteTitle: 'Check Message', pasteChip: 'Paste', pasteSub: 'Paste or share from WhatsApp. We never read your private chats.',
+        pastePlaceholder: 'Paste suspicious SMS or WhatsApp text here...', loadSample: 'Sample KYC', sampleJob: 'Job scam', sampleSafe: 'Family msg',
+        analyzeBtn: 'Check Message', ocrTitle: 'Review Photo Text', ocrSub: 'Read on your phone offline. Fix any wrong word before checking.',
+        ocrQuality: 'Text clarity: Medium', ocrWarn: 'Please double-check the highlighted web link below.', ocrProceed: 'Check This Text',
+        urlTitle: 'Check Link', urlSub: 'Checked safely on our server — never opened on your phone.',
+        urlSteps: ['No auto-open', 'Scam list scan', 'Lookalike check'], urlProceed: 'Check This Link',
+        listenBtn: 'Listen to result', stopBtn: 'Stop listening', nextStepsTitle: 'What to do next', whyTitle: 'Why we flagged this',
+        msgShownTitle: 'Message you checked', privacyTag: 'Not saved', privacyNote: 'Your original message disappears when you leave this screen.',
+        aiDisclaimer: 'Automated check can make mistakes and is not a guarantee. Always confirm with your bank.',
+        reportWrong: 'Report wrong or harmful result', alertFamily: 'Alert family', call1930: 'Call 1930',
+        historyTitle: 'History', historySub: 'Summaries only — raw messages are never saved.', filterAll: 'All', filterHigh: 'High risk', filterSusp: 'Suspicious',
+        deleteAll: 'Clear all', familyTitle: 'Family', familyPrivacy: 'Private checks stay private — admins cannot read your messages.',
+        inviteBtn: 'Invite Member', emergTitle: 'Emergency Help', emergSub: 'Works offline · No login needed',
+        emergSteps: ['Call 1930 immediately if money was sent or debited.', 'Contact your bank using the number printed on your card.', 'File a complaint on cybercrime.gov.in (opens browser).', 'Save screenshots and UPI transaction IDs as evidence.'],
+        emergWarn: 'Never share OTP or PIN with anyone claiming to recover lost money. This app cannot recover funds.',
+        openPortal: 'Open cybercrime.gov.in', alertTitle: 'Alert my family', alertSub: 'Pick who gets a gentle heads-up. Your message text is NOT shared.',
+        sendAlert: 'Send Alert', cancel: 'Cancel', reportTitle: 'Report result', reportSub: 'Tell us if this result seemed wrong or unhelpful.',
+        alertSent: 'Generic alert sent: "Please check in with Asha."', reportSent: 'Thank you — feedback recorded.',
+      },
+      hi: {
+        ttsLang: 'hi-IN', goodMorning: 'सुप्रभात', name: 'आशा', langPill: 'अ / A',
+        heroEyebrow: 'तुरंत सुरक्षा जाँच', checkScam: 'स्कैम की जाँच करें', checkScamSub: 'संदिग्ध संदेश या लिंक पेस्ट करें',
+        startNow: 'जाँच शुरू करें', screenshot: 'स्क्रीनशॉट', screenshotSub: 'फ़ोटो से पढ़ें', link: 'लिंक जाँचें', linkSub: 'सुरक्षित URL जाँच',
+        familyLabel: 'मेरा परिवार', familyCount: '3 सदस्य जुड़े हैं', recentLabel: 'पिछली जाँच', recentViewAll: 'सभी देखें',
+        lostMoney: 'पैसे चले गए? 1930 पर कॉल करें', lostMoneySub: '24×7 साइबर हेल्पलाइन', navHome: 'होम', navHistory: 'इतिहास', navFamily: 'परिवार',
+        welcomeEyebrow: 'आपके परिवार की सुरक्षा साथी', chooseLangTitle: 'अपनी भाषा चुनें', chooseLangSub: 'आप होम से कभी भी भाषा बदल सकते हैं।',
+        continueBtn: 'आगे बढ़ें', independentNote: 'स्वतंत्र सुरक्षा ऐप · किसी सरकारी संस्था से जुड़ा नहीं है।',
+        pasteTitle: 'संदेश जाँचें', pasteChip: 'पेस्ट', pasteSub: 'WhatsApp से शेयर या पेस्ट करें। हम आपकी निजी चैट नहीं पढ़ते।',
+        pastePlaceholder: 'संदिग्ध संदेश यहाँ पेस्ट करें...', loadSample: 'KYC उदाहरण', sampleJob: 'जॉब स्कैम', sampleSafe: 'परिवार संदेश',
+        analyzeBtn: 'अभी जाँच करें', ocrTitle: 'फ़ोटो का टेक्स्ट जाँचें', ocrSub: 'यह फ़ोन पर ही ऑफ़लाइन पढ़ा गया है। जाँच से पहले सुधार लें।',
+        ocrQuality: 'स्पष्टता: मध्यम', ocrWarn: 'कृपया नीचे दिए लिंक की स्पेलिंग दोबारा जाँचें।', ocrProceed: 'इस टेक्स्ट की जाँच करें',
+        urlTitle: 'लिंक जाँचें', urlSub: 'सर्वर पर सुरक्षित जाँच — आपके फ़ोन में कभी नहीं खुलता।',
+        urlSteps: ['अपने आप नहीं खुलेगा', 'स्कैम सूची जाँच', 'नकली नाम जाँच'], urlProceed: 'यह लिंक जाँचें',
+        listenBtn: 'यह नतीजा सुनें', stopBtn: 'सुनना रोकें', nextStepsTitle: 'अब क्या करें', whyTitle: 'हमें यह संदिग्ध क्यों लगा',
+        msgShownTitle: 'आपका संदेश', privacyTag: 'सेव नहीं होगा', privacyNote: 'इस स्क्रीन से निकलते ही आपका मूल संदेश हटा दिया जाता है।',
+        aiDisclaimer: 'यह जाँच गलत भी हो सकती है, यह गारंटी नहीं है। हमेशा बैंक से पुष्टि करें।',
+        reportWrong: 'गलत या नुकसानदेह नतीजे की रिपोर्ट करें', alertFamily: 'परिवार को बताएँ', call1930: '1930 कॉल करें',
+        historyTitle: 'इतिहास', historySub: 'केवल सारांश — मूल संदेश सेव नहीं किए जाते।', filterAll: 'सभी', filterHigh: 'उच्च जोखिम', filterSusp: 'संदिग्ध',
+        deleteAll: 'सभी हटाएँ', familyTitle: 'परिवार', familyPrivacy: 'निजी जाँचें निजी रहती हैं — एडमिन आपके संदेश नहीं पढ़ सकते।',
+        inviteBtn: 'सदस्य जोड़ें', emergTitle: 'आपातकालीन मदद', emergSub: 'बिना इंटरनेट और लॉगिन के काम करता है',
+        emergSteps: ['पैसे कटने पर तुरंत 1930 पर कॉल करें।', 'कार्ड पर दिए आधिकारिक नंबर से बैंक को कॉल करें।', 'cybercrime.gov.in पर शिकायत दर्ज करें।', 'स्क्रीनशॉट और ट्रांज़ैक्शन आईडी सँभालकर रखें।'],
+        emergWarn: 'पैसे वापस दिलाने के नाम पर किसी को भी OTP या PIN न दें। यह ऐप पैसे वापस नहीं दिला सकता।',
+        openPortal: 'cybercrime.gov.in खोलें', alertTitle: 'परिवार को सूचना दें', alertSub: 'किसे सूचित करें चुनें। आपका मूल संदेश नहीं भेजा जाता।',
+        sendAlert: 'सूचना भेजें', cancel: 'रद्द करें', reportTitle: 'रिपोर्ट करें', reportSub: 'बताएँ कि यह नतीजा गलत या अनुपयोगी क्यों लगा।',
+        alertSent: 'सामान्य सूचना भेजी गई: "कृपया आशा से बात करें।"', reportSent: 'धन्यवाद — रिपोर्ट दर्ज हो गई।',
+      },
+      mr: {
+        ttsLang: 'mr-IN', goodMorning: 'शुभ सकाळ', name: 'आशा', langPill: 'अ / A',
+        heroEyebrow: 'त्वरित सुरक्षा तपासणी', checkScam: 'स्कॅमची तपासणी करा', checkScamSub: 'संशयास्पद संदेश किंवा लिंक पेस्ट करा',
+        startNow: 'तपासणी सुरू करा', screenshot: 'स्क्रीनशॉट', screenshotSub: 'फोटोमधून वाचा', link: 'लिंक तपासा', linkSub: 'सुरक्षित URL तपास',
+        familyLabel: 'माझे कुटुंब', familyCount: '3 सदस्य जोडलेले', recentLabel: 'मागील तपासणी', recentViewAll: 'सर्व पहा',
+        lostMoney: 'पैसे गेले? 1930 वर कॉल करा', lostMoneySub: '24×7 सायबर हेल्पलाइन', navHome: 'होम', navHistory: 'इतिहास', navFamily: 'कुटुंब',
+        welcomeEyebrow: 'तुमच्या कुटुंबाचा सुरक्षा सोबती', chooseLangTitle: 'तुमची भाषा निवडा', chooseLangSub: 'तुम्ही होमवरून कधीही भाषा बदलू शकता.',
+        continueBtn: 'पुढे जा', independentNote: 'स्वतंत्र सुरक्षा अ‍ॅप · कोणत्याही सरकारी संस्थेशी संबंधित नाही.',
+        pasteTitle: 'संदेश तपासा', pasteChip: 'पेस्ट', pasteSub: 'WhatsApp वरून शेअर किंवा पेस्ट करा. आम्ही खाजगी चॅट्स वाचत नाही.',
+        pastePlaceholder: 'संशयास्पद संदेश येथे पेस्ट करा...', loadSample: 'KYC उदाहरण', sampleJob: 'जॉब स्कॅम', sampleSafe: 'कुटुंब संदेश',
+        analyzeBtn: 'आत्ता तपासा', ocrTitle: 'फोटोतील मजकूर तपासा', ocrSub: 'हा मजकूर फोनवरच ऑफलाइन वाचला आहे. तपासणीपूर्वी दुरुस्त करा.',
+        ocrQuality: 'स्पष्टता: मध्यम', ocrWarn: 'कृपया खालील वेब लिंक पुन्हा तपासा.', ocrProceed: 'हा मजकूर तपासा',
+        urlTitle: 'लिंक तपासा', urlSub: 'सर्व्हरवर सुरक्षित तपास — तुमच्या फोनवर उघडली जात नाही.',
+        urlSteps: ['स्वतः उघडणार नाही', 'स्कॅम यादी तपास', 'बनावट नाव तपास'], urlProceed: 'ही लिंक तपासा',
+        listenBtn: 'हा निकाल ऐका', stopBtn: 'ऐकणे थांबवा', nextStepsTitle: 'पुढे काय करावे', whyTitle: 'हा संशयास्पद का वाटला',
+        msgShownTitle: 'तुमचा संदेश', privacyTag: 'सेव्ह होणार नाही', privacyNote: 'ही स्क्रीन बंद केल्यावर तुमचा मूळ संदेश काढून टाकला जातो.',
+        aiDisclaimer: 'ही तपासणी चुकू शकते आणि हमी नाही. नेहमी बँकेशी खात्री करा.',
+        reportWrong: 'चुकीचा किंवा हानिकारक निकाल कळवा', alertFamily: 'कुटुंबाला कळवा', call1930: '1930 कॉल करा',
+        historyTitle: 'इतिहास', historySub: 'फक्त सारांश — मूळ संदेश सेव्ह केले जात नाहीत.', filterAll: 'सर्व', filterHigh: 'उच्च धोका', filterSusp: 'संशयास्पद',
+        deleteAll: 'सर्व काढा', familyTitle: 'कुटुंब', familyPrivacy: 'खाजगी तपासण्या खाजगीच राहतात — अ‍ॅडमिन तुमचे संदेश वाचू शकत नाहीत.',
+        inviteBtn: 'सदस्य जोडा', emergTitle: 'तातडीची मदत', emergSub: 'ऑफलाइन आणि लॉगिनशिवाय चालते',
+        emergSteps: ['पैसे गेल्यास ताबडतोब 1930 वर कॉल करा.', 'कार्डवरील अधिकृत नंबरवर बँकेशी बोला.', 'cybercrime.gov.in वर तक्रार नोंदवा.', 'स्क्रीनशॉट आणि ट्रान्झॅक्शन आयडी जपून ठेवा.'],
+        emergWarn: 'पैसे परत मिळवून देण्याच्या नावाखाली कोणालाही OTP किंवा PIN देऊ नका. हे अ‍ॅप पैसे परत मिळवू शकत नाही.',
+        openPortal: 'cybercrime.gov.in उघडा', alertTitle: 'कुटुंबाला कळवा', alertSub: 'कोणाला सूचना पाठवायची निवडा. तुमचा मूळ संदेश पाठवला जात नाही.',
+        sendAlert: 'सूचना पाठवा', cancel: 'रद्द करा', reportTitle: 'तक्रार करा', reportSub: 'हा निकाल चुकीचा किंवा गोंधळात टाकणारा का वाटला ते सांगा.',
+        alertSent: 'सामान्य सूचना पाठवली: "कृपया आशाशी संपर्क साधा."', reportSent: 'धन्यवाद — अभिप्राय नोंदवला गेला.',
+      }
+    };
+
+    const SCENARIOS = {
+      HIGH: {
+        cls: 'verdict-high', color: '#B3261E', text: '#7F1D1D', icon: 'shield-alert',
+        eyebrow: { en: 'HIGH RISK ALERT', hi: 'उच्च जोखिम चेतावनी', mr: 'उच्च धोका इशारा' },
+        en: {
+          verdict: 'High risk: do not pay or click',
+          summary: 'Signs of a fake bank KYC scam trying to rush you into opening an unverified link.',
+          steps: ['Do not open the link or share any OTP.', 'Do not send money or install any app.', 'Call your bank using the number on your card.'],
+          reasons: [{ n: 1, t: 'Threatens to block your bank account urgently' }, { n: 2, t: 'Lookalike website link asking for KYC' }],
+          html: 'Dear customer, your SBI account will be <span class="hl-high">blocked today<span class="hl-badge" style="background:#B3261E">1</span></span>. Update KYC immediately at <span class="hl-high">sbi-kyc-update.xyz<span class="hl-badge" style="background:#B3261E">2</span></span> to avoid suspension.'
+        },
+        hi: {
+          verdict: 'उच्च जोखिम: पैसे न भेजें, लिंक न खोलें',
+          summary: 'यह नकली बैंक KYC ठगी जैसा लगता है जो आपको डराकर लिंक पर क्लिक कराना चाहता है।',
+          steps: ['लिंक न खोलें और कोई OTP न बताएँ।', 'पैसे न भेजें और कोई ऐप डाउनलोड न करें।', 'कार्ड पर दिए नंबर से अपने बैंक को कॉल करें।'],
+          reasons: [{ n: 1, t: 'खाता आज बंद होने की धमकी' }, { n: 2, t: 'KYC के लिए नकली जैसा लिंक' }],
+          html: 'प्रिय ग्राहक, आपका SBI खाता <span class="hl-high">आज बंद हो जाएगा<span class="hl-badge" style="background:#B3261E">1</span></span>। तुरंत KYC अपडेट के लिए <span class="hl-high">sbi-kyc-update.xyz<span class="hl-badge" style="background:#B3261E">2</span></span> खोलें।'
+        },
+        mr: {
+          verdict: 'उच्च धोका: पैसे पाठवू नका, लिंक उघडू नका',
+          summary: 'हा खोट्या बँक KYC फसवणुकीसारखा संदेश आहे जो तुम्हाला घाईने लिंक उघडायला लावतो.',
+          steps: ['लिंक उघडू नका आणि कोणताही OTP सांगू नका.', 'पैसे पाठवू नका आणि कोणतेही अ‍ॅप घेऊ नका.', 'कार्डवरील नंबरवरून बँकेशी बोला.'],
+          reasons: [{ n: 1, t: 'खाते आज बंद होण्याची धमकी' }, { n: 2, t: 'KYC साठी बनावट वाटणारी लिंक' }],
+          html: 'प्रिय ग्राहक, तुमचे SBI खाते <span class="hl-high">आज बंद होईल<span class="hl-badge" style="background:#B3261E">1</span></span>. त्वरित KYC साठी <span class="hl-high">sbi-kyc-update.xyz<span class="hl-badge" style="background:#B3261E">2</span></span> उघडा.'
+        }
+      },
+      SUSPICIOUS: {
+        cls: 'verdict-susp', color: '#B45309', text: '#78350F', icon: 'warning',
+        eyebrow: { en: 'SUSPICIOUS MESSAGE', hi: 'संदिग्ध संदेश', mr: 'संशयास्पद संदेश' },
+        en: {
+          verdict: 'Suspicious: check before acting',
+          summary: 'Easy daily income via Telegram is a common task-scam pattern in India.',
+          steps: ['Do not pay any joining or deposit fee.', 'Ask a trusted family member before replying.', 'Block the number if they ask for money.'],
+          reasons: [{ n: 1, t: 'Promises unrealistic easy daily money' }, { n: 2, t: 'Moves chat to an unverified Telegram group' }],
+          html: 'Part-time work from home! <span class="hl-susp">Earn ₹5,000 daily<span class="hl-badge" style="background:#B45309">1</span></span> just by liking videos. Join our <span class="hl-susp">Telegram task group<span class="hl-badge" style="background:#B45309">2</span></span> now.'
+        },
+        hi: {
+          verdict: 'संदिग्ध: पहले ध्यान से जाँचें',
+          summary: 'Telegram पर रोज़ आसान कमाई का वादा अक्सर टास्क-स्कैम में होता है।',
+          steps: ['कोई रजिस्ट्रेशन या जमा पैसे न दें।', 'जवाब देने से पहले परिवार में किसी से पूछें।', 'पैसे माँगे तो नंबर ब्लॉक करें।'],
+          reasons: [{ n: 1, t: 'आसान और ज़्यादा रोज़ाना कमाई का लालच' }, { n: 2, t: 'अनजान Telegram ग्रुप में बुलाना' }],
+          html: 'घर बैठे काम! वीडियो लाइक करके <span class="hl-susp">रोज़ ₹5,000 कमाएँ<span class="hl-badge" style="background:#B45309">1</span></span>। हमारे <span class="hl-susp">Telegram ग्रुप<span class="hl-badge" style="background:#B45309">2</span></span> से जुड़ें।'
+        },
+        mr: {
+          verdict: 'संशयास्पद: कोणतीही कृतीपूर्वी तपासा',
+          summary: 'Telegram वर सहज रोजच्या कमाईचे आमिष बहुतेक वेळा फसवणूक असते.',
+          steps: ['कोणतेही नोंदणी किंवा डिपॉझिट शुल्क देऊ नका.', 'उत्तर देण्यापूर्वी कुटुंबातील सदस्याशी बोला.', 'पैसे मागितल्यास नंबर ब्लॉक करा.'],
+          reasons: [{ n: 1, t: 'अवास्तव सहज कमाईचे आमिष' }, { n: 2, t: 'अनोळखी Telegram ग्रुपवर नेण्याचा प्रयत्न' }],
+          html: 'घरबसल्या काम! व्हिडिओ लाईक करून <span class="hl-susp">रोज ₹5,000 कमवा<span class="hl-badge" style="background:#B45309">1</span></span>. आमच्या <span class="hl-susp">Telegram ग्रुपला<span class="hl-badge" style="background:#B45309">2</span></span> जॉईन व्हा.'
+        }
+      },
+      UNCERTAIN: {
+        cls: 'verdict-neutral', color: '#475569', text: '#1E293B', icon: 'help',
+        eyebrow: { en: 'UNVERIFIED LINK', hi: 'अपुष्ट लिंक', mr: 'अस्पष्ट लिंक' },
+        en: {
+          verdict: 'Could not verify: stay careful',
+          summary: 'Shortened links hide the real destination website, so we cannot verify it fully.',
+          steps: ['Do not open shortened links from strangers.', 'Confirm with the sender on a direct call.', 'Never enter OTP or bank details on unknown sites.'],
+          reasons: [{ n: 1, t: 'Shortened link hides real web address' }],
+          html: 'Your parcel delivery needs confirmation: <span class="hl-susp">bit.ly/3x9Demo<span class="hl-badge" style="background:#B45309">1</span></span>'
+        },
+        hi: {
+          verdict: 'पक्की जाँच नहीं हो सकी: सावधान रहें',
+          summary: 'छोटा लिंक असली वेबसाइट का पता छुपाता है, इसलिए पूरी पुष्टि नहीं हो सकी।',
+          steps: ['अनजान व्यक्ति का छोटा लिंक न खोलें।', 'भेजने वाले से फ़ोन करके पूछ लें।', 'अनजान वेबसाइट पर बैंक जानकारी या OTP न डालें।'],
+          reasons: [{ n: 1, t: 'छोटा लिंक असली वेबसाइट छुपाता है' }],
+          html: 'आपके पार्सल की पुष्टि के लिए खोलें: <span class="hl-susp">bit.ly/3x9Demo<span class="hl-badge" style="background:#B45309">1</span></span>'
+        },
+        mr: {
+          verdict: 'खात्री करता आली नाही: काळजी घ्या',
+          summary: 'लहान केलेली लिंक खरी वेबसाइट लपवते, त्यामुळे पूर्ण खात्री झाली नाही.',
+          steps: ['अनोळखी व्यक्तीची लहान लिंक उघडू नका.', 'पाठवणाऱ्याशी थेट फोनवरून खात्री करा.', 'अनोळखी वेबसाइटवर OTP किंवा बँक माहिती देऊ नका.'],
+          reasons: [{ n: 1, t: 'लहान लिंक खरी वेबसाइट लपवते' }],
+          html: 'तुमच्या पार्सलची खात्री करण्यासाठी उघडा: <span class="hl-susp">bit.ly/3x9Demo<span class="hl-badge" style="background:#B45309">1</span></span>'
+        }
+      },
+      NO_KNOWN_THREAT_DETECTED: {
+        cls: 'verdict-neutral', color: '#475569', text: '#1E293B', icon: 'shield-neutral',
+        eyebrow: { en: 'NO KNOWN SIGN', hi: 'कोई जाना खतरा नहीं', mr: 'ओळखीचा धोका नाही' },
+        en: {
+          verdict: 'No known threat found',
+          summary: 'No common scam signs spotted. This is NOT a guarantee that the message is safe.',
+          steps: ['Still never share OTP, UPI PIN, or passwords.', 'Confirm any money request over a phone call.', 'Check again anytime something feels unusual.'],
+          reasons: [{ n: 0, t: 'No suspicious link, OTP request, or urgent threat found.' }],
+          html: 'Asha, I am reaching home by 7:30 PM. Should I bring milk and bananas from the market?'
+        },
+        hi: {
+          verdict: 'कोई जाना-पहचाना खतरा नहीं मिला',
+          summary: 'आम ठगी के संकेत नहीं मिले। पर यह पूरी तरह सुरक्षित होने की गारंटी नहीं है।',
+          steps: ['फिर भी OTP, UPI PIN या पासवर्ड न बताएँ।', 'पैसे की माँग हो तो फ़ोन करके पक्का करें।', 'कुछ अजीब लगे तो दोबारा जाँचें।'],
+          reasons: [{ n: 0, t: 'कोई भुगतान लिंक, OTP माँग या धमकी नहीं मिली।' }],
+          html: 'आशा, मैं शाम 7:30 बजे तक घर पहुँच रहा हूँ। क्या बाज़ार से दूध और केले ले आऊँ?'
+        },
+        mr: {
+          verdict: 'ओळखीचा धोका आढळला नाही',
+          summary: 'नेहमीच्या फसवणुकीची चिन्हे नाहीत. तरीही ही पूर्ण सुरक्षिततेची हमी नाही.',
+          steps: ['तरीही OTP, UPI PIN किंवा पासवर्ड देऊ नका.', 'कोणी पैसे मागितल्यास फोन करून खात्री करा.', 'काहीही संशयास्पद वाटल्यास पुन्हा तपासा.'],
+          reasons: [{ n: 0, t: 'कोणतीही पेमेंट लिंक, OTP मागणी किंवा धमकी नाही.' }],
+          html: 'आशा, मी संध्याकाळी 7:30 पर्यंत घरी येतोय. बाजारातून दूध आणि केळी आणू का?'
+        }
+      }
+    };
+
+    const SPEC_NOTES = {
+      language: { title: 'Welcome & Language Picker', badge: 'S01', summary: 'Expressive navy emblem, crisp native-script selection cards, and clear independent-app statement.', bullets: ['Hindi, Marathi, and English shown in native scripts.', '≥64dp card height with unambiguous selected state.', 'Next step collects 18+ confirmation and DPDP consent.'] },
+      home: { title: 'Home Screen (Modern Calm)', badge: 'S04', summary: 'Soft layered off-white canvas, deep-navy hero gradient with concentric shield rings, 2-col bento tiles, avatar stack, recent check preview, and 1930 banner.', bullets: ['One dominant CTA guides seniors straight to Check for Scam.', 'Zero heavy glass blur; every icon carries a visible label.', 'Pill active indicator on bottom navigation bar.'] },
+      message: { title: 'Check Message', badge: 'S05', summary: 'Elevated input card with Paste chip, sample scam chips, and privacy reassurance strip.', bullets: ['Accepts direct WhatsApp share via ACTION_SEND / iOS Share Extension.', 'Zero SMS inbox or Accessibility permissions.'] },
+      ocr: { title: 'Screenshot OCR Review', badge: 'S06b', summary: 'On-device ML Kit OCR preview with clarity badge and amber nudge for blurry links.', bullets: ['Uses Android System Photo Picker (no READ_MEDIA_IMAGES).', 'Sends ONLY reviewed text, not the screenshot.'] },
+      url: { title: 'Check Link (URL)', badge: 'S07', summary: 'Shows trust badges explaining server-only checking before submission.', bullets: ['Never opens URLs on device.', 'SSRF-hardened worker + Google Web Risk check.'] },
+      result: { title: 'Scan Result (Flagship Screen)', badge: 'S08', summary: 'Tonal verdict hero, animated Listen pill, timeline 1-2-3 steps, WhatsApp-style bubble highlights, Play AI report link, and elevated dual CTA dock.', bullets: ['No confidence % and never green "safe".', 'Suspicious words highlighted with tint + underline + [1][2] badges.', 'Original message kept strictly in memory only.'] },
+      history: { title: 'History (Filterable)', badge: 'S09', summary: 'Filter pills (All / High risk / Suspicious) and metadata-only summary cards.', bullets: ['Encrypted local Drift cache works offline.', 'Delete single item or Clear all in one tap.'] },
+      family: { title: 'Family Circle', badge: 'S10', summary: 'Role pills (Admin / Member) and privacy guarantee banner.', bullets: ['Admins cannot view private messages or scans.', 'Explicit consent required to join.'] },
+      emergency: { title: 'Emergency 1930 (Offline)', badge: 'S11', summary: 'Calm, authoritative emergency screen accessible without login or internet.', bullets: ['Uses ACTION_DIAL (tel:1930) — no CALL_PHONE permission.', 'Warns against fake recovery scammers asking for OTP/PIN.'] }
+    };
+
+    function iconSvg(name, size = 24, color = 'currentColor', stroke = 2.2) {
+      const s = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`;
+      const p = {
+        'shield': `<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>`,
+        'shield-alert': `<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/>`,
+        'shield-neutral': `<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12h6"/>`,
+        'warning': `<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>`,
+        'help': `<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>`,
+        'image': `<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>`,
+        'link': `<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>`,
+        'phone': `<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>`,
+        'users': `<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>`,
+        'history': `<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>`,
+        'home': `<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>`,
+        'volume': `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>`,
+        'bell': `<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>`,
+        'arrow-right': `<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>`,
+        'chevron': `<path d="m9 18 6-6-6-6"/>`,
+        'back': `<path d="m15 18-6-6 6-6"/>`,
+        'lock': `<rect x="3" y="11" width="18" height="11" rx="3"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>`,
+        'flag': `<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>`,
+        'trash': `<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>`,
+        'clipboard': `<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>`,
+        'check': `<polyline points="20 6 9 17 4 12"/>`,
+        'globe': `<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>`
+      };
+      return `<svg ${s}>${p[name] || ''}</svg>`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('studioToast');
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => el.classList.remove('show'), 4000);
+    }
+    function stopSpeech() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); state.speaking = false; }
+    function toggleReadAloud(text) {
+      if (state.speaking) { stopSpeech(); render(); return; }
+      if ('speechSynthesis' in window) {
+        stopSpeech();
+        const u = new SpeechSynthesisUtterance(text); u.lang = I18N[state.lang].ttsLang; u.rate = 0.9;
+        u.onend = () => { state.speaking = false; render(); };
+        u.onerror = () => { state.speaking = false; render(); };
+        state.speaking = true; window.speechSynthesis.speak(u);
+      } else { state.speaking = true; }
+      render();
+    }
+    function cycleLang() { stopSpeech(); const o = ['en', 'hi', 'mr']; state.lang = o[(o.indexOf(state.lang) + 1) % o.length]; render(); }
+    function go(s) { stopSpeech(); state.screen = s; render(); }
+    function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
+    function openAlertModal() {
+      const t = I18N[state.lang];
+      document.getElementById('modalCard').innerHTML = `
+        <div class="icon-well" style="background:#E8EEF6;">${iconSvg('bell', 24, '#0B2545')}</div>
+        <div><h3 class="fs-title" style="margin:0;color:#0B2545;">${t.alertTitle}</h3><p class="fs-small" style="margin:6px 0 0;color:#475569;">${t.alertSub}</p></div>
+        <div class="col" style="gap:8px;">
+          <label class="row-between" style="padding:12px 14px;border-radius:16px;background:#F4F6FA;font-weight:600;"><span>Rohan Kulkarni (Son)</span><input type="checkbox" checked style="width:20px;height:20px;accent-color:#0B2545;"/></label>
+          <label class="row-between" style="padding:12px 14px;border-radius:16px;background:#F4F6FA;font-weight:600;"><span>Meera Deshmukh (Daughter)</span><input type="checkbox" checked style="width:20px;height:20px;accent-color:#0B2545;"/></label>
+        </div>
+        <div class="grid-2">
+          <button onclick="closeModal()" class="pill-btn fs-btn" style="background:#F1F5F9;color:#0F172A;">${t.cancel}</button>
+          <button onclick="closeModal();showToast(I18N[state.lang].alertSent)" class="pill-btn fs-btn" style="background:#0B2545;color:#FFFFFF;">${t.sendAlert}</button>
+        </div>`;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+    function openReportModal() {
+      const t = I18N[state.lang];
+      document.getElementById('modalCard').innerHTML = `
+        <div class="icon-well" style="background:#E8EEF6;">${iconSvg('flag', 24, '#0B2545')}</div>
+        <div><h3 class="fs-title" style="margin:0;color:#0B2545;">${t.reportTitle}</h3><p class="fs-small" style="margin:6px 0 0;color:#475569;">${t.reportSub}</p></div>
+        <div class="col" style="gap:8px;">
+          <label class="row" style="gap:10px;padding:12px;border-radius:14px;background:#F4F6FA;font-size:14px;font-weight:600;"><input type="radio" name="fb" checked/> Missed a real scam</label>
+          <label class="row" style="gap:10px;padding:12px;border-radius:14px;background:#F4F6FA;font-size:14px;font-weight:600;"><input type="radio" name="fb"/> Flagged a genuine message</label>
+          <label class="row" style="gap:10px;padding:12px;border-radius:14px;background:#F4F6FA;font-size:14px;font-weight:600;"><input type="radio" name="fb"/> Explanation confusing or harmful</label>
+        </div>
+        <div class="grid-2">
+          <button onclick="closeModal()" class="pill-btn fs-btn" style="background:#F1F5F9;color:#0F172A;">${t.cancel}</button>
+          <button onclick="closeModal();showToast(I18N[state.lang].reportSent)" class="pill-btn fs-btn" style="background:#0B2545;color:#FFFFFF;">Submit</button>
+        </div>`;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function langPill() {
+      return `<button onclick="cycleLang()" class="card-soft lang-pill" aria-label="Change language">${iconSvg('globe', 16, '#0B2545')}<span>${I18N[state.lang].langPill}</span></button>`;
+    }
+    function backHeader(title, to = 'home') {
+      return `<div class="row-between" style="padding-top:2px;">
+        <div class="row" style="gap:10px;min-width:0;">
+          <button onclick="go('${to}')" class="card-soft back-btn" aria-label="Back">${iconSvg('back', 22, '#0B2545', 2.4)}</button>
+          <div class="fs-title" style="color:#0B2545;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${title}</div>
+        </div>
+        ${langPill()}
+      </div>`;
+    }
+    function bottomNav(active) {
+      const t = I18N[state.lang];
+      const items = [
+        { id: 'home', label: t.navHome, icon: 'home' },
+        { id: 'history', label: t.navHistory, icon: 'history' },
+        { id: 'family', label: t.navFamily, icon: 'users' },
+      ];
+      return `<nav class="nav-dock"><div class="nav-grid">${items.map(it => {
+        const a = active === it.id;
+        return `<button onclick="go('${it.id}')" class="nav-item">
+          <span class="nav-pill ${a ? 'active' : ''}">${iconSvg(it.icon, 22, a ? '#0B2545' : '#64748B', a ? 2.4 : 2)}</span>
+          <span class="fs-nav" style="font-weight:${a ? '800' : '600'};color:${a ? '#0B2545' : '#64748B'};">${it.label}</span>
+        </button>`;
+      }).join('')}</div></nav>`;
+    }
+
+    function render() {
+      const t = I18N[state.lang];
+      document.getElementById('phone').style.setProperty('--fs-scale', state.scale);
+      document.getElementById('scaleLabel').textContent = Math.round(state.scale * 100) + '%';
+      document.getElementById('offlineBadge').style.display = state.screen === 'emergency' ? 'inline-block' : 'none';
+
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === state.lang));
+      document.querySelectorAll('.scr-pill').forEach(b => b.classList.toggle('active', b.dataset.screen === state.screen));
+      document.querySelectorAll('.scen-btn').forEach(b => b.classList.toggle('active', state.screen === 'result' && b.dataset.scenario === state.scenario));
+
+      const note = SPEC_NOTES[state.screen] || SPEC_NOTES.home;
+      document.getElementById('specTitle').textContent = note.title;
+      document.getElementById('specBadge').textContent = note.badge;
+      document.getElementById('specSummary').textContent = note.summary;
+      document.getElementById('specBullets').innerHTML = note.bullets.map(x => `<li>${x}</li>`).join('');
+
+      const body = document.getElementById('screenBody');
+      const footer = document.getElementById('screenFooter');
+
+      if (state.screen === 'language') {
+        body.innerHTML = `
+          <div style="padding-top:16px;display:flex;flex-direction:column;gap:20px;">
+            <div class="hero-navy" style="border-radius:28px;padding:28px 20px;text-align:center;">
+              <div class="hero-ring" style="width:180px;height:180px;top:-70px;right:-50px;"></div>
+              <div class="hero-ring" style="width:130px;height:130px;bottom:-55px;left:-35px;"></div>
+              <div style="position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;">
+                <div style="width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,0.16);display:flex;align-items:center;justify-content:center;">
+                  ${iconSvg('shield', 34, '#FFFFFF')}
+                </div>
+                <div>
+                  <div class="fs-eyebrow" style="color:#CBD5E1;">${t.welcomeEyebrow}</div>
+                  <div class="fs-display" style="margin-top:4px;">FamilyShield</div>
+                </div>
+              </div>
+            </div>
+            <div style="text-align:center;">
+              <div class="fs-title" style="color:#0B2545;">${t.chooseLangTitle}</div>
+              <div class="fs-small" style="color:#475569;margin-top:4px;">${t.chooseLangSub}</div>
+            </div>
+            <div class="col" style="gap:10px;">
+              ${[{ c: 'mr', l: 'मराठी', s: 'Marathi' }, { c: 'hi', l: 'हिन्दी', s: 'Hindi' }, { c: 'en', l: 'English', s: 'English (India)' }].map(x => {
+                const a = state.lang === x.c;
+                return `<button onclick="state.lang='${x.c}';render();" class="row-between ${a ? '' : 'card-modern'}" style="padding:16px 18px;border-radius:22px;min-height:68px;background:${a ? '#E6ECF5' : '#FFFFFF'};border:${a ? '2px solid #0B2545' : '1px solid rgba(11,37,69,0.06)'};">
+                  <div style="text-align:left;"><div class="fs-h2" style="color:#0B2545;">${x.l}</div><div class="fs-small" style="color:#475569;">${x.s}</div></div>
+                  <span style="width:28px;height:28px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:${a ? '#0B2545' : '#F1F5F9'};border:${a ? 'none' : '1.5px solid #CBD5E1'};">${a ? iconSvg('check', 16, '#FFFFFF', 3) : ''}</span>
+                </button>`;
+              }).join('')}
+            </div>
+            <div class="fs-small" style="text-align:center;color:#64748B;padding:0 12px;">${t.independentNote}</div>
+          </div>`;
+        footer.innerHTML = `<div style="padding:14px 16px;background:#FFFFFF;border-top:1px solid #E2E8F0;">
+          <button onclick="go('home')" class="pill-btn fs-btn" style="background:#0B2545;color:#FFFFFF;"><span>${t.continueBtn}</span>${iconSvg('arrow-right', 20, '#FFFFFF', 2.4)}</button>
+        </div>`;
+      } else if (state.screen === 'home') {
+        body.innerHTML = `
+          <div class="row-between" style="padding-top:4px;">
+            <div class="row" style="gap:12px;min-width:0;">
+              <span class="avatar">A</span>
+              <div style="min-width:0;">
+                <div class="fs-small" style="color:#475569;font-weight:500;line-height:1.15;">${t.goodMorning}</div>
+                <div class="fs-title" style="color:#0B2545;line-height:1.2;">${t.name}</div>
+              </div>
+            </div>
+            ${langPill()}
+          </div>
+
+          <button onclick="go('message')" class="hero-navy" style="border-radius:28px;padding:20px;text-align:left;width:100%;display:flex;flex-direction:column;gap:16px;">
+            <div class="hero-ring" style="width:190px;height:190px;top:-70px;right:-60px;"></div>
+            <div class="hero-ring" style="width:120px;height:120px;top:-35px;right:-25px;"></div>
+            <div class="row-between" style="position:relative;z-index:1;align-items:flex-start;">
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <span class="fs-eyebrow" style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,0.16);width:fit-content;">
+                  ${iconSvg('shield', 13, '#FFFFFF', 2.6)} ${t.heroEyebrow}
+                </span>
+                <div class="fs-display" style="padding-top:4px;">${t.checkScam}</div>
+                <div class="fs-body" style="color:#DBE4F0;">${t.checkScamSub}</div>
+              </div>
+              <span style="width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,0.16);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+                ${iconSvg('shield', 28, '#FFFFFF')}
+              </span>
+            </div>
+            <div style="position:relative;z-index:1;">
+              <span style="display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:#FFFFFF;color:#0B2545;font-weight:800;font-size:14px;">
+                <span>${t.startNow}</span>${iconSvg('arrow-right', 16, '#0B2545', 2.6)}
+              </span>
+            </div>
+          </button>
+
+          <div class="grid-2">
+            <button onclick="go('ocr')" class="card-modern" style="border-radius:24px;padding:16px;text-align:left;min-height:118px;display:flex;flex-direction:column;gap:12px;">
+              <span class="icon-well" style="background:#E8EEF6;">${iconSvg('image', 24, '#0B2545')}</span>
+              <div><div class="fs-h2" style="color:#0B2545;">${t.screenshot}</div><div class="fs-small" style="color:#475569;margin-top:2px;">${t.screenshotSub}</div></div>
+            </button>
+            <button onclick="go('url')" class="card-modern" style="border-radius:24px;padding:16px;text-align:left;min-height:118px;display:flex;flex-direction:column;gap:12px;">
+              <span class="icon-well" style="background:#E8EEF6;">${iconSvg('link', 24, '#0B2545')}</span>
+              <div><div class="fs-h2" style="color:#0B2545;">${t.link}</div><div class="fs-small" style="color:#475569;margin-top:2px;">${t.linkSub}</div></div>
+            </button>
+          </div>
+
+          <button onclick="go('family')" class="card-modern row-between" style="width:100%;border-radius:24px;padding:14px 16px;min-height:68px;">
+            <div class="row" style="gap:12px;min-width:0;">
+              <div class="row shrink-0">
+                <span class="avatar-sm" style="background:#0B2545;">A</span>
+                <span class="avatar-sm" style="background:#334155;">R</span>
+                <span class="avatar-sm" style="background:#64748B;">M</span>
+              </div>
+              <div style="text-align:left;min-width:0;">
+                <div class="fs-body" style="font-weight:700;color:#0F172A;line-height:1.2;">${t.familyLabel}</div>
+                <div class="fs-small" style="color:#475569;">${t.familyCount}</div>
+              </div>
+            </div>
+            <span style="width:36px;height:36px;border-radius:999px;background:#F1F5F9;display:inline-flex;align-items:center;justify-content:center;">${iconSvg('chevron', 20, '#0B2545', 2.4)}</span>
+          </button>
+
+          <div class="col" style="gap:8px;">
+            <div class="row-between" style="padding:0 4px;">
+              <span class="fs-eyebrow" style="color:#64748B;">${t.recentLabel}</span>
+              <button onclick="go('history')" style="font-size:13px;font-weight:800;color:#0B2545;">${t.recentViewAll}</button>
+            </div>
+            <button onclick="state.scenario='HIGH';go('result');" class="card-modern row-between" style="width:100%;border-radius:24px;padding:14px 16px;text-align:left;">
+              <div class="row" style="gap:12px;min-width:0;">
+                <span class="icon-well" style="background:#FCE8E6;">${iconSvg('shield-alert', 22, '#B3261E', 2.3)}</span>
+                <div style="min-width:0;">
+                  <div class="fs-body" style="font-weight:700;color:#0F172A;line-height:1.2;">KYC Phishing</div>
+                  <div class="row" style="gap:8px;margin-top:4px;">
+                    <span style="padding:2px 8px;border-radius:999px;background:#FCE8E6;color:#7F1D1D;font-size:11px;font-weight:800;">High risk</span>
+                    <span class="fs-small" style="color:#64748B;">Today</span>
+                  </div>
+                </div>
+              </div>
+              ${iconSvg('chevron', 20, '#64748B', 2.3)}
+            </button>
+          </div>
+
+          <button onclick="go('emergency')" class="row-between" style="width:100%;padding:14px 16px;border-radius:24px;background:#FCE8E6;border:1px solid rgba(179,38,30,0.22);min-height:66px;text-align:left;">
+            <div class="row" style="gap:12px;min-width:0;">
+              <span style="width:44px;height:44px;border-radius:999px;background:#B3261E;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${iconSvg('phone', 20, '#FFFFFF', 2.3)}</span>
+              <div>
+                <div class="fs-body" style="font-weight:800;color:#7F1D1D;line-height:1.2;">${t.lostMoney}</div>
+                <div class="fs-small" style="color:#991B1B;">${t.lostMoneySub}</div>
+              </div>
+            </div>
+            ${iconSvg('chevron', 20, '#B3261E', 2.4)}
+          </button>
+          <div style="font-size:11.5px;text-align:center;color:#64748B;padding:0 10px;">${t.independentNote}</div>`;
+        footer.innerHTML = bottomNav('home');
+      } else if (state.screen === 'message') {
+        body.innerHTML = `
+          ${backHeader(t.pasteTitle, 'home')}
+          <div class="card-soft row" style="gap:10px;padding:12px 14px;border-radius:18px;color:#334155;">
+            ${iconSvg('lock', 18, '#0B2545')} <span class="fs-small">${t.pasteSub}</span>
+          </div>
+          <div class="card-modern col" style="border-radius:24px;padding:16px;gap:10px;">
+            <div class="row-between">
+              <span class="fs-small" style="font-weight:700;color:#475569;">Message text</span>
+              <button onclick="showToast('Pasted sample text (demo).')" class="row" style="gap:6px;padding:6px 12px;border-radius:999px;background:#E8EEF6;color:#0B2545;font-size:13px;font-weight:700;">${iconSvg('clipboard', 14, '#0B2545')} ${t.pasteChip}</button>
+            </div>
+            <textarea rows="5" class="text-input" placeholder="${t.pastePlaceholder}">Dear customer, your SBI account will be blocked today. Update KYC immediately at sbi-kyc-update.xyz to avoid suspension.</textarea>
+          </div>
+          <button onclick="state.scenario='HIGH';go('result');" class="pill-btn fs-btn" style="background:#0B2545;color:#FFFFFF;box-shadow:0 8px 20px rgba(11,37,69,0.2);">${iconSvg('shield', 22, '#FFFFFF')} <span>${t.analyzeBtn}</span></button>
+          <div class="col" style="gap:8px;">
+            <span class="fs-small" style="font-weight:700;color:#64748B;padding-left:4px;">Try an example</span>
+            <div class="row" style="gap:8px;flex-wrap:wrap;">
+              <button onclick="state.scenario='HIGH';go('result');" class="card-soft" style="padding:8px 14px;border-radius:999px;color:#B3261E;font-weight:700;font-size:13.5px;">${t.loadSample}</button>
+              <button onclick="state.scenario='SUSPICIOUS';go('result');" class="card-soft" style="padding:8px 14px;border-radius:999px;color:#B45309;font-weight:700;font-size:13.5px;">${t.sampleJob}</button>
+              <button onclick="state.scenario='NO_KNOWN_THREAT_DETECTED';go('result');" class="card-soft" style="padding:8px 14px;border-radius:999px;color:#475569;font-weight:700;font-size:13.5px;">${t.sampleSafe}</button>
+            </div>
+          </div>`;
+        footer.innerHTML = bottomNav('home');
+      } else if (state.screen === 'ocr') {
+        body.innerHTML = `
+          ${backHeader(t.ocrTitle, 'home')}
+          <div class="fs-small" style="color:#475569;padding:0 4px;">${t.ocrSub}</div>
+          <div class="row-start" style="padding:14px;border-radius:22px;background:#FEF3C7;border:1px solid rgba(180,83,9,0.25);">
+            <span style="width:36px;height:36px;border-radius:12px;background:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${iconSvg('warning', 20, '#B45309')}</span>
+            <div><div class="fs-small" style="font-weight:800;color:#78350F;">${t.ocrQuality}</div><div class="fs-small" style="color:#92400E;margin-top:2px;">${t.ocrWarn}</div></div>
+          </div>
+          <div class="card-modern col" style="border-radius:24px;padding:16px;gap:8px;">
+            <span class="fs-eyebrow" style="color:#64748B;">Detected text (editable)</span>
+            <textarea rows="5" class="text-input">Dear customer, your SBI account will be blocked today. Update KYC immediately at sbi-kyc-update.xyz</textarea>
+          </div>
+          <button onclick="state.scenario='HIGH';go('result');" class="pill-btn fs-btn" style="background:#0B2545;color:#FFFFFF;">${t.ocrProceed}</button>`;
+        footer.innerHTML = bottomNav('home');
+      } else if (state.screen === 'url') {
+        body.innerHTML = `
+          ${backHeader(t.urlTitle, 'home')}
+          <div class="fs-body" style="color:#475569;padding:0 4px;">${t.urlSub}</div>
+          <div class="card-modern col" style="border-radius:24px;padding:16px;gap:12px;">
+            <label class="fs-small" style="font-weight:700;color:#475569;">Website link</label>
+            <input type="url" class="text-input" value="https://bit.ly/3x9Demo" style="color:#0B2545;font-weight:600;" />
+            <div class="row" style="gap:6px;flex-wrap:wrap;">${t.urlSteps.map(s => `<span style="padding:4px 10px;border-radius:999px;background:#E8EEF6;color:#0B2545;font-size:12px;font-weight:700;">✓ ${s}</span>`).join('')}</div>
+          </div>
+          <button onclick="state.scenario='UNCERTAIN';go('result');" class="pill-btn fs-btn" style="background:#0B2545;color:#FFFFFF;">${iconSvg('link', 21, '#FFFFFF')} <span>${t.urlProceed}</span></button>
+          <button onclick="state.scenario='HIGH';go('result');" class="card-soft pill-btn fs-btn" style="color:#B3261E;">Try fake KYC link</button>`;
+        footer.innerHTML = bottomNav('home');
+      } else if (state.screen === 'result') {
+        const sc = SCENARIOS[state.scenario];
+        const sd = sc[state.lang];
+        const spoken = `${sd.verdict}. ${sd.summary}. ${sd.steps.map((s, i) => `${i + 1}: ${s}`).join('. ')}`;
+        body.innerHTML = `
+          ${backHeader('Result', 'home')}
+          <div class="${sc.cls} col" style="border-radius:28px;padding:18px;gap:14px;">
+            <div class="row-start" style="gap:14px;">
+              <div style="width:56px;height:56px;border-radius:18px;background:#FFFFFF;box-shadow:0 2px 8px rgba(0,0,0,0.06);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                ${iconSvg(sc.icon, 30, sc.color, 2.4)}
+              </div>
+              <div class="grow col" style="gap:6px;">
+                <span class="fs-eyebrow" style="display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.85);color:${sc.color};width:fit-content;">${sc.eyebrow[state.lang]}</span>
+                <div class="fs-verdict" style="color:${sc.text};">${sd.verdict}</div>
+              </div>
+            </div>
+            <div class="fs-body" style="color:${sc.text};">${sd.summary}</div>
+            <button onclick='toggleReadAloud(${JSON.stringify(spoken)})' class="pill-btn fs-btn" style="background:#0B2545;color:#FFFFFF;box-shadow:0 6px 16px rgba(11,37,69,0.2);">
+              ${state.speaking ? `<span class="eq-wrap"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span>` : iconSvg('volume', 22, '#FFFFFF')}
+              <span>${state.speaking ? t.stopBtn : t.listenBtn}</span>
+            </button>
+          </div>
+
+          <div class="card-modern col" style="border-radius:26px;padding:18px;gap:14px;">
+            <div class="fs-h2" style="color:#0B2545;">${t.nextStepsTitle}</div>
+            <ol class="step-rail">
+              ${sd.steps.map((st, i) => `<li class="step-item fs-body"><span class="step-num">${i + 1}</span><span style="padding-top:3px;">${st}</span></li>`).join('')}
+            </ol>
+          </div>
+
+          <div class="card-modern col" style="border-radius:26px;padding:18px;gap:12px;">
+            <div class="row-between">
+              <div class="fs-h2" style="color:#0B2545;">${t.whyTitle}</div>
+              <span style="padding:3px 9px;border-radius:999px;background:#F1F5F9;color:#475569;font-size:11px;font-weight:700;">${t.privacyTag}</span>
+            </div>
+            <div style="border-radius:20px;border-top-left-radius:6px;background:#F4F6FA;padding:14px;border:1px solid rgba(11,37,69,0.06);">
+              <div class="fs-eyebrow" style="color:#64748B;margin-bottom:6px;font-size:10.5px;">${t.msgShownTitle}</div>
+              <div class="fs-body" style="color:#0F172A;line-height:1.58;">${sd.html}</div>
+            </div>
+            <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;">
+              ${sd.reasons.map(r => `<li class="row-start fs-body" style="color:#334155;gap:10px;">
+                ${r.n > 0 ? `<span style="width:24px;height:24px;border-radius:999px;background:${sc.color};color:#FFFFFF;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">${r.n}</span>` : `<span style="width:8px;height:8px;border-radius:999px;background:#475569;flex-shrink:0;margin-top:9px;"></span>`}
+                <span>${r.t}</span>
+              </li>`).join('')}
+            </ul>
+            <div style="font-size:12px;color:#64748B;padding-top:8px;border-top:1px solid #E2E8F0;">${t.privacyNote}</div>
+          </div>
+
+          <div style="border-radius:22px;background:#E8EEF6;padding:14px;display:flex;flex-direction:column;gap:8px;">
+            <div class="fs-small" style="color:#1E293B;">${t.aiDisclaimer}</div>
+            <button onclick="openReportModal()" class="row" style="gap:6px;color:#0B2545;font-weight:800;font-size:13.5px;text-decoration:underline;width:fit-content;">${iconSvg('flag', 15, '#0B2545')} <span>${t.reportWrong}</span></button>
+          </div>`;
+        footer.innerHTML = `<div class="nav-dock" style="padding:12px 14px;">
+          <div class="grid-2" style="gap:10px;">
+            <button onclick="openAlertModal()" class="pill-btn fs-btn" style="background:#0B2545;color:#FFFFFF;">${iconSvg('bell', 18, '#FFFFFF')} <span>${t.alertFamily}</span></button>
+            <button onclick="go('emergency')" class="pill-btn fs-btn" style="background:#B3261E;color:#FFFFFF;">${iconSvg('phone', 18, '#FFFFFF')} <span>${t.call1930}</span></button>
+          </div>
+        </div>`;
+      } else if (state.screen === 'history') {
+        const all = [
+          { scen: 'HIGH', title: 'KYC Phishing', type: 'Message', time: '10:15 AM', badge: 'High risk', c: '#B3261E', bg: '#FCE8E6', ic: 'shield-alert' },
+          { scen: 'SUSPICIOUS', title: 'Task / Job Scam', type: 'Screenshot', time: 'Yesterday', badge: 'Suspicious', c: '#B45309', bg: '#FEF3C7', ic: 'warning' },
+          { scen: 'NO_KNOWN_THREAT_DETECTED', title: 'Family Message', type: 'Message', time: '22 Dec', badge: 'No known sign', c: '#475569', bg: '#E2E8F0', ic: 'shield-neutral' },
+        ];
+        const filtered = all.filter(x => state.histFilter === 'ALL' || x.scen === state.histFilter);
+        body.innerHTML = `
+          <div class="row-between" style="padding-top:4px;">
+            <div class="fs-display" style="color:#0B2545;">${t.historyTitle}</div>
+            <button onclick="showToast('All history cleared.')" class="row" style="gap:6px;padding:7px 12px;border-radius:999px;background:#FCE8E6;color:#B3261E;font-size:13px;font-weight:700;">${iconSvg('trash', 15, '#B3261E')} ${t.deleteAll}</button>
+          </div>
+          <div class="fs-small" style="color:#64748B;">${t.historySub}</div>
+          <div class="row" style="gap:8px;">
+            ${[{ k: 'ALL', l: t.filterAll }, { k: 'HIGH', l: t.filterHigh }, { k: 'SUSPICIOUS', l: t.filterSusp }].map(f => {
+              const a = state.histFilter === f.k;
+              return `<button onclick="state.histFilter='${f.k}';render();" class="${a ? '' : 'card-soft'}" style="padding:8px 16px;border-radius:999px;background:${a ? '#0B2545' : '#FFFFFF'};color:${a ? '#FFFFFF' : '#475569'};font-size:13.5px;font-weight:700;">${f.l}</button>`;
+            }).join('')}
+          </div>
+          <div class="col" style="gap:10px;">
+            ${filtered.map(it => `<button onclick="state.scenario='${it.scen}';go('result');" class="card-modern row-between" style="width:100%;border-radius:24px;padding:14px 16px;text-align:left;">
+              <div class="row" style="gap:12px;min-width:0;">
+                <span class="icon-well" style="background:${it.bg};">${iconSvg(it.ic, 23, it.c)}</span>
+                <div style="min-width:0;"><div class="fs-body" style="font-weight:700;color:#0F172A;">${it.title}</div>
+                  <div class="row" style="gap:8px;margin-top:4px;flex-wrap:wrap;"><span style="padding:2px 8px;border-radius:999px;background:${it.bg};color:${it.c};font-size:11px;font-weight:800;">${it.badge}</span><span class="fs-small" style="color:#64748B;">${it.type} · ${it.time}</span></div>
+                </div>
+              </div>
+              ${iconSvg('chevron', 20, '#94A3B8')}
+            </button>`).join('')}
+          </div>`;
+        footer.innerHTML = bottomNav('history');
+      } else if (state.screen === 'family') {
+        body.innerHTML = `
+          <div class="row-between" style="padding-top:4px;"><div class="fs-display" style="color:#0B2545;">${t.familyTitle}</div>${langPill()}</div>
+          <div class="card-soft row-start" style="padding:14px;border-radius:22px;">
+            <span style="width:36px;height:36px;border-radius:12px;background:#E8EEF6;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${iconSvg('lock', 18, '#0B2545')}</span>
+            <div class="fs-small" style="color:#334155;">${t.familyPrivacy}</div>
+          </div>
+          <div class="col" style="gap:10px;">
+            ${[{ n: 'Asha Kulkarni', r: 'You', role: 'Member', i: 'A', c: '#0B2545' }, { n: 'Rohan Kulkarni', r: 'Son', role: 'Admin', i: 'R', c: '#334155' }, { n: 'Meera Deshmukh', r: 'Daughter', role: 'Member', i: 'M', c: '#475569' }].map(m => `
+              <div class="card-modern row-between" style="border-radius:24px;padding:14px 16px;">
+                <div class="row" style="gap:12px;">
+                  <span class="avatar" style="background:${m.c};width:48px;height:48px;">${m.i}</span>
+                  <div><div class="fs-body" style="font-weight:700;color:#0F172A;">${m.n}</div><div class="fs-small" style="color:#64748B;">${m.r}</div></div>
+                </div>
+                <span style="padding:5px 12px;border-radius:999px;background:#E8EEF6;color:#0B2545;font-size:12px;font-weight:800;">${m.role}</span>
+              </div>`).join('')}
+          </div>
+          <button onclick="showToast('Consent-based invite link created (expires in 7 days).')" class="pill-btn fs-btn" style="background:#0B2545;color:#FFFFFF;">${iconSvg('users', 21, '#FFFFFF')} <span>${t.inviteBtn}</span></button>`;
+        footer.innerHTML = bottomNav('family');
+      } else if (state.screen === 'emergency') {
+        body.innerHTML = `
+          ${backHeader(t.emergTitle, 'home')}
+          <div style="border-radius:28px;padding:24px 18px;text-align:center;color:#FFFFFF;background:linear-gradient(145deg,#B3261E 0%,#8C1D18 100%);box-shadow:0 12px 26px rgba(179,38,30,0.24);">
+            <span class="fs-eyebrow" style="display:inline-block;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,0.2);">${t.emergSub}</span>
+            <div style="font-size:calc(46px * var(--fs-scale));font-weight:800;line-height:1.1;margin-top:8px;">1930</div>
+            <div class="fs-small" style="color:#FCE8E6;margin-top:4px;">National Cyber Financial Fraud Helpline</div>
+          </div>
+          <button onclick="showToast('Opens system dialer with tel:1930 (ACTION_DIAL).')" class="pill-btn fs-btn" style="background:#B3261E;color:#FFFFFF;">${iconSvg('phone', 22, '#FFFFFF')} <span>${t.call1930}</span></button>
+          <button onclick="showToast('Opens https://www.cybercrime.gov.in/ in browser.')" class="card-modern pill-btn fs-btn" style="color:#0B2545;">${iconSvg('link', 20, '#0B2545')} <span>${t.openPortal}</span></button>
+          <div class="card-modern" style="border-radius:26px;padding:18px;">
+            <ol class="step-rail">${t.emergSteps.map((s, i) => `<li class="step-item fs-body"><span class="step-num">${i + 1}</span><span style="padding-top:3px;">${s}</span></li>`).join('')}</ol>
+          </div>
+          <div class="fs-small" style="border-radius:20px;background:#FEF3C7;padding:14px;color:#78350F;font-weight:700;border:1px solid rgba(180,83,9,0.22);">${t.emergWarn}</div>
+          <div style="font-size:11.5px;text-align:center;color:#64748B;padding:0 10px;">${t.independentNote}</div>`;
+        footer.innerHTML = bottomNav('home');
+      }
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => { stopSpeech(); state.lang = b.dataset.lang; render(); }));
+    document.querySelectorAll('.scr-pill').forEach(b => b.addEventListener('click', () => go(b.dataset.screen)));
+    document.querySelectorAll('.scen-btn').forEach(b => b.addEventListener('click', () => { stopSpeech(); state.scenario = b.dataset.scenario; state.screen = 'result'; render(); }));
+    document.getElementById('scaleSlider').addEventListener('input', e => { state.scale = Number(e.target.value) / 100; render(); });
+    document.getElementById('modalBackdrop').addEventListener('click', e => { if (e.target.id === 'modalBackdrop') closeModal(); });
+    render();
+  </script>
+</body>
+</html>
