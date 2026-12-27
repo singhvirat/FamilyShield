@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:familyshield/app/di/app_providers.dart';
 import 'package:familyshield/app/theme/app_colors.dart';
 import 'package:familyshield/core/result/result.dart';
+import 'package:familyshield/core/tts/tts_service.dart';
 import 'package:familyshield/features/scan_message/domain/scan_models.dart';
 import 'package:familyshield/l10n/generated/app_localizations.dart';
 import 'package:familyshield/shared/widgets/common_widgets.dart';
@@ -21,16 +22,23 @@ class ScanResultScreen extends ConsumerStatefulWidget {
 }
 
 class _ScanResultScreenState extends ConsumerState<ScanResultScreen> {
+  late final TtsService _tts;
   bool _speaking = false;
 
   @override
+  void initState() {
+    super.initState();
+    _tts = ref.read(ttsServiceProvider);
+  }
+
+  @override
   void dispose() {
-    unawaited(ref.read(ttsServiceProvider).stop());
+    unawaited(_tts.stop());
     super.dispose();
   }
 
   Future<void> _toggleSpeak(ScanResult result) async {
-    final tts = ref.read(ttsServiceProvider);
+    final tts = _tts;
     if (_speaking) {
       await tts.stop();
       if (mounted) setState(() => _speaking = false);

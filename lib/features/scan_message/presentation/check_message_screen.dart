@@ -9,18 +9,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// S05 — Check Message screen (paste text or try Phase 1.5 sample fixtures).
+/// S05 — Check Message screen (paste text or explicit WhatsApp share).
 class CheckMessageScreen extends ConsumerStatefulWidget {
-  const new({super.key});
+  const new({super.key, this.initialText});
+
+  final String? initialText;
 
   @override
   ConsumerState<CheckMessageScreen> createState() => _CheckMessageScreenState();
 }
 
 class _CheckMessageScreenState extends ConsumerState<CheckMessageScreen> {
-  final TextEditingController _controller = TextEditingController(
-    text: LocalPrototypeFixtures.sampleKycText,
-  );
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(
+      text: widget.initialText ?? LocalPrototypeFixtures.sampleKycText,
+    );
+  }
 
   @override
   void dispose() {

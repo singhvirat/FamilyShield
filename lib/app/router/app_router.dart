@@ -15,7 +15,12 @@ final GoRouter appRouter = GoRouter(
     GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
     GoRoute(
       path: '/scan/message',
-      builder: (_, _) => const CheckMessageScreen(),
+      builder: (_, state) {
+        final shared = state.extra;
+        return CheckMessageScreen(
+          initialText: shared is String ? shared : null,
+        );
+      },
     ),
     GoRoute(path: '/result', builder: (_, _) => const ScanResultScreen()),
     GoRoute(path: '/history', builder: (_, _) => const HistoryScreen()),
