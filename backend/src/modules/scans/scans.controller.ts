@@ -52,10 +52,12 @@ export class ScansController {
     const rules = this.ruleEngine.evaluate(text);
     // Only PII-redacted text ever crosses the LLM trust boundary.
     const { redactedText, signals } = this.redactor.redact(text);
-    const llmAttempted = this.llmGateway.isConfigured;
-    const llm = llmAttempted
+    // Cost-saving & latency optimization: skip paid LLM call when free rules already hit HIGH.
+    const shouldCallLlm = this.llmGateway.isConfigured && rules.riskFloor !== 'HIGH';
+    const llm = shouldCallLlm
       ? await this.llmGateway.analyzeRedacted(redactedText, signals, language)
       : null;
+    const llmAttempted = shouldCallLlm;
 
     return this.combiner.combine({
       inputType: 'message',
