@@ -68,7 +68,7 @@ class HomeScreen extends ConsumerWidget {
                     icon: Icons.image_outlined,
                     title: l10n.screenshot,
                     subtitle: l10n.screenshotSub,
-                    onTap: () => _showPhaseNote(context, l10n.comingInPhase3),
+                    onTap: () => unawaited(context.push('/scan/screenshot')),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -77,7 +77,7 @@ class HomeScreen extends ConsumerWidget {
                     icon: Icons.link,
                     title: l10n.checkLink,
                     subtitle: l10n.checkLinkSub,
-                    onTap: () => _showPhaseNote(context, l10n.comingInPhase3),
+                    onTap: () => unawaited(context.push('/scan/url')),
                   ),
                 ),
               ],
@@ -264,11 +264,6 @@ class HomeScreen extends ConsumerWidget {
       ),
       bottomNavigationBar: const FamilyBottomNav(selectedIndex: 0),
     );
-  }
-
-  void _showPhaseNote(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
   }
 }
 

@@ -323,7 +323,7 @@ class _ScanResultScreenState extends ConsumerState<ScanResultScreen> {
                     ),
                   ),
                   TextButton.icon(
-                    onPressed: () => _showReportSheet(context, l10n),
+                    onPressed: () => _showReportSheet(context, l10n, active.id),
                     icon: const Icon(Icons.flag_outlined, size: 18),
                     label: Text(l10n.reportWrongResult),
                   ),
@@ -412,7 +412,16 @@ class _ScanResultScreenState extends ConsumerState<ScanResultScreen> {
     );
   }
 
-  void _showReportSheet(BuildContext context, AppLocalizations l10n) {
+  void _showReportSheet(
+    BuildContext context,
+    AppLocalizations l10n,
+    String scanId,
+  ) {
+    final options = <(String, String)>[
+      ('false_negative', l10n.reportMissedScam),
+      ('false_positive', l10n.reportFalsePositive),
+      ('harmful_output', l10n.reportConfusing),
+    ];
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -432,22 +441,27 @@ class _ScanResultScreenState extends ConsumerState<ScanResultScreen> {
               style: Theme.of(ctx).textTheme.bodyMedium,
             ),
             const SizedBox(height: 12),
-            for (final label in [
-              l10n.reportMissedScam,
-              l10n.reportFalsePositive,
-              l10n.reportConfusing,
-            ])
+            for (final option in options)
               ListTile(
                 leading: const Icon(
                   Icons.flag_outlined,
                   color: AppColors.primaryNavy,
                 ),
-                title: Text(label),
-                onTap: () {
+                title: Text(option.$2),
+                onTap: () async {
                   Navigator.pop(ctx);
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text(l10n.reportSentSnack)));
+                  final outcome = await ref
+                      .read(scanRepositoryProvider)
+                      .submitFeedback(
+                        feedbackType: option.$1,
+                        scanId: scanId.startsWith('demo-') ? null : scanId,
+                      );
+                  if (!context.mounted) return;
+                  final msg = outcome is Ok<void>
+                      ? l10n.reportSentSnack
+                      : 'Could not send report right now. Please try again later.';
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(msg)));
                 },
               ),
           ],

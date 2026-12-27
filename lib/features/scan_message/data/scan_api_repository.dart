@@ -7,7 +7,7 @@ import 'package:familyshield/features/scan_message/domain/scan_models.dart';
 import 'package:familyshield/features/scan_message/domain/scan_repository.dart';
 import 'package:uuid/uuid.dart';
 
-/// Calls `/api/v1/scans/message` and `/api/v1/feedback` with `Idempotency-Key`,
+/// Calls `/api/v1/scans/*` and `/api/v1/feedback` with `Idempotency-Key`,
 /// strict JSON-to-domain mapping, and fail-safe typed error handling.
 final class ScanApiRepository implements ScanRepository {
   new({required this._dio, Uuid? uuid}) : _uuid = uuid ?? const Uuid();
@@ -20,22 +20,63 @@ final class ScanApiRepository implements ScanRepository {
     required String text,
     required AppLanguage language,
     required String source,
+  }) {
+    return _postScan(
+      path: '/api/v1/scans/message',
+      payload: <String, Object>{
+        'text': text,
+        'language': language.code,
+        'source': source,
+      },
+      inMemoryText: text,
+    );
+  }
+
+  @override
+  Future<Result<ScanResult>> scanImageOcrText({
+    required String extractedText,
+    required AppLanguage language,
+    double? ocrConfidence,
+  }) {
+    return _postScan(
+      path: '/api/v1/scans/image',
+      payload: <String, Object>{
+        'extractedText': extractedText,
+        'language': language.code,
+        'ocrConfidence': ?ocrConfidence,
+      },
+      inMemoryText: extractedText,
+    );
+  }
+
+  @override
+  Future<Result<ScanResult>> scanUrl({
+    required String url,
+    required AppLanguage language,
+  }) {
+    return _postScan(
+      path: '/api/v1/scans/url',
+      payload: <String, Object>{'url': url, 'language': language.code},
+      inMemoryText: url,
+    );
+  }
+
+  Future<Result<ScanResult>> _postScan({
+    required String path,
+    required Map<String, Object> payload,
+    required String inMemoryText,
   }) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
-        '/api/v1/scans/message',
-        data: <String, Object>{
-          'text': text,
-          'language': language.code,
-          'source': source,
-        },
+        path,
+        data: payload,
         options: Options(
           headers: <String, Object>{'Idempotency-Key': _uuid.v4()},
         ),
       );
       final body = response.data;
       if (body == null) return const Err<ScanResult>(ServerFailure());
-      return Ok<ScanResult>(_mapScanResult(body, text));
+      return Ok<ScanResult>(_mapScanResult(body, inMemoryText));
     } on DioException catch (e) {
       return Err<ScanResult>(ApiClient.mapDioError(e));
     } on FormatException {
@@ -164,7 +205,6 @@ final class ScanApiRepository implements ScanRepository {
     'HIGH' => RiskLevel.high,
     'SUSPICIOUS' => RiskLevel.suspicious,
     'UNCERTAIN' => RiskLevel.uncertain,
-    // Fail-safe: unknown risk string must never appear as low-risk.
     'NO_KNOWN_THREAT_DETECTED' => RiskLevel.noKnownThreatDetected,
     _ => RiskLevel.uncertain,
   };
@@ -176,8 +216,7 @@ final class ScanApiRepository implements ScanRepository {
   };
 }
 
-/// Local fallback repository used ONLY when `API_BASE_URL` is not configured
-/// (Phase 1.5 offline usability testing with adults over 60).
+/// Local fallback repository used ONLY when `API_BASE_URL` is not configured.
 final class LocalFallbackScanRepository implements ScanRepository {
   const new(this._fixtures);
 
@@ -191,6 +230,27 @@ final class LocalFallbackScanRepository implements ScanRepository {
   }) async {
     return Ok<ScanResult>(
       _fixtures.evaluateLocal(text: text, language: language),
+    );
+  }
+
+  @override
+  Future<Result<ScanResult>> scanImageOcrText({
+    required String extractedText,
+    required AppLanguage language,
+    double? ocrConfidence,
+  }) async {
+    return Ok<ScanResult>(
+      _fixtures.evaluateLocal(text: extractedText, language: language),
+    );
+  }
+
+  @override
+  Future<Result<ScanResult>> scanUrl({
+    required String url,
+    required AppLanguage language,
+  }) async {
+    return Ok<ScanResult>(
+      _fixtures.evaluateLocal(text: url, language: language),
     );
   }
 

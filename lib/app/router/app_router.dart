@@ -3,11 +3,13 @@ import 'package:familyshield/features/emergency/presentation/emergency_screen.da
 import 'package:familyshield/features/family/presentation/family_screen.dart';
 import 'package:familyshield/features/history/presentation/history_screen.dart';
 import 'package:familyshield/features/home/presentation/home_screen.dart';
+import 'package:familyshield/features/scan_image/presentation/screenshot_scan_screen.dart';
 import 'package:familyshield/features/scan_message/presentation/check_message_screen.dart';
 import 'package:familyshield/features/scan_message/presentation/scan_result_screen.dart';
+import 'package:familyshield/features/scan_url/presentation/check_url_screen.dart';
 import 'package:go_router/go_router.dart';
 
-/// Declarative app routes for Phase 1.
+/// Declarative app routes.
 final GoRouter appRouter = GoRouter(
   initialLocation: '/welcome',
   routes: [
@@ -22,6 +24,11 @@ final GoRouter appRouter = GoRouter(
         );
       },
     ),
+    GoRoute(
+      path: '/scan/screenshot',
+      builder: (_, _) => const ScreenshotScanScreen(),
+    ),
+    GoRoute(path: '/scan/url', builder: (_, _) => const CheckUrlScreen()),
     GoRoute(path: '/result', builder: (_, _) => const ScanResultScreen()),
     GoRoute(path: '/history', builder: (_, _) => const HistoryScreen()),
     GoRoute(path: '/family', builder: (_, _) => const FamilyScreen()),
